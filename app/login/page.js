@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { Waypoints, ArrowRight, Package, Truck, ShieldCheck } from "lucide-react";
 import RouteFlow from "@/components/RouteFlow";
@@ -186,6 +187,12 @@ export default function LoginPage() {
 
           <p className="mt-8 text-center text-[12px] text-navy-400">
             This is a demo workspace. Any credentials will sign you in.
+          </p>
+          <p className="mt-2 text-center text-[12px] text-navy-400">
+            Tracking a shipment?{" "}
+            <Link href="/track" className="font-medium text-emerald-600 hover:text-emerald-700">
+              Track without signing in
+            </Link>
           </p>
         </motion.div>
       </div>

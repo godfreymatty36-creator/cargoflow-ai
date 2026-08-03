@@ -2,7 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { Search, Star, Phone, Truck, Plus } from "lucide-react";
+import Link from "next/link";
+import { Search, Star, Phone, Truck, Plus, Smartphone } from "lucide-react";
 import StatusPill from "@/components/StatusPill";
 import { drivers, driverStatusStyles } from "@/lib/mockData";
 
@@ -33,6 +34,14 @@ export default function DriversPage() {
             className="bg-transparent outline-none flex-1 text-navy-800 placeholder:text-navy-400"
           />
         </div>
+        <Link
+          href="/driver"
+          target="_blank"
+          className="h-11 px-4 rounded-xl border border-line bg-white text-sm font-medium text-navy-700 flex items-center gap-2 hover:bg-mist transition-colors"
+        >
+          <Smartphone size={15} />
+          Preview driver app
+        </Link>
         <button className="lg:ml-auto h-11 px-4 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-medium flex items-center gap-2 transition-colors">
           <Plus size={15} />
           Add driver

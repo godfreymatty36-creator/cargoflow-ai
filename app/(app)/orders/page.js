@@ -4,11 +4,13 @@ import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { Search, SlidersHorizontal, Plus, ChevronDown, Package } from "lucide-react";
 import StatusPill from "@/components/StatusPill";
-import { orders, statusStyles } from "@/lib/mockData";
+import { statusStyles } from "@/lib/mockData";
+import { useAppData } from "@/lib/AppDataContext";
 
 const FILTERS = ["All", "In Transit", "Delivered", "Pending Pickup", "Delayed", "Customs Hold"];
 
 export default function OrdersPage() {
+  const { orders } = useAppData();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("All");
 
@@ -23,7 +25,7 @@ export default function OrdersPage() {
         o.destination.toLowerCase().includes(q);
       return matchesFilter && matchesQuery;
     });
-  }, [query, filter]);
+  }, [orders, query, filter]);
 
   return (
     <div className="space-y-5">

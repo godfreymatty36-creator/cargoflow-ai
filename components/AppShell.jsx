@@ -16,12 +16,21 @@ import {
   X,
   Bell,
   Search,
+  Gauge,
+  MessageCircle,
+  PackageCheck,
+  AlertTriangle,
+  ClipboardCheck,
 } from "lucide-react";
 import Sidebar from "@/components/Sidebar";
 import { company } from "@/lib/mockData";
+import { useAppData } from "@/lib/AppDataContext";
 
 const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutGrid },
+  { href: "/executive", label: "Executive", icon: Gauge },
+  { href: "/conversations", label: "AI Conversations", icon: MessageCircle },
+  { href: "/dispatch", label: "Dispatch", icon: ClipboardCheck },
   { href: "/orders", label: "Orders", icon: Package },
   { href: "/drivers", label: "Drivers", icon: Truck },
   { href: "/customers", label: "Customers", icon: Users },
@@ -31,6 +40,9 @@ const NAV = [
 
 const TITLES = {
   "/dashboard": ["Dashboard", "Live overview of cargo operations"],
+  "/executive": ["Executive Dashboard", "Today's performance at a glance"],
+  "/conversations": ["AI Conversations", "Customer intake, handled by AI"],
+  "/dispatch": ["Dispatch Center", "Assign drivers to pending shipments"],
   "/orders": ["Orders", "Manage and track every shipment"],
   "/drivers": ["Drivers", "Fleet and driver assignments"],
   "/customers": ["Customers", "Accounts and shipping activity"],
@@ -42,6 +54,8 @@ export default function AppShell({ children }) {
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const [title, subtitle] = TITLES[pathname] || ["CargoFlow AI", ""];
+  const { notifications, toast, dismissToast } = useAppData();
+  const badgeCount = notifications.length;
 
   return (
     <div className="min-h-screen flex bg-canvas">
@@ -135,7 +149,11 @@ export default function AppShell({ children }) {
               className="relative w-10 h-10 flex items-center justify-center rounded-full bg-white border border-line text-navy-600 hover:text-navy-900 transition-colors"
             >
               <Bell size={17} />
-              <span className="absolute top-2 right-2.5 w-1.5 h-1.5 rounded-full bg-emerald-500" />
+              {badgeCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-emerald-500 text-white text-[10px] font-semibold flex items-center justify-center border-2 border-canvas">
+                  {badgeCount}
+                </span>
+              )}
             </button>
             <div className="w-10 h-10 rounded-full bg-navy-900 text-emerald-300 flex items-center justify-center text-xs font-semibold">
               {company.admin.initials}
@@ -147,6 +165,35 @@ export default function AppShell({ children }) {
           {children}
         </main>
       </div>
+
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            key={toast.id}
+            initial={{ opacity: 0, y: -16, x: 20, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, x: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -12, scale: 0.95 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed top-5 right-5 z-50 flex items-center gap-3 bg-navy-900 text-white pl-3.5 pr-4 py-3 rounded-2xl shadow-panel max-w-[340px]"
+          >
+            <div
+              className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
+                toast.tone === "warning" ? "bg-amber-500/20 text-amber-400" : "bg-emerald-500/20 text-emerald-400"
+              }`}
+            >
+              {toast.tone === "warning" ? <AlertTriangle size={16} /> : <PackageCheck size={16} />}
+            </div>
+            <p className="text-[13px] leading-snug">{toast.text}</p>
+            <button
+              onClick={dismissToast}
+              aria-label="Dismiss notification"
+              className="ml-1 text-navy-400 hover:text-white transition-colors shrink-0"
+            >
+              <X size={14} />
+            </button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

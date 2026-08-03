@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   AreaChart,
   Area,
@@ -18,14 +18,13 @@ import {
 import { Sparkles, ArrowRight, Bot, CheckCircle2, AlertTriangle, Info } from "lucide-react";
 import KpiCard from "@/components/KpiCard";
 import StatusPill from "@/components/StatusPill";
+import { useAppData } from "@/lib/AppDataContext";
 import {
-  kpis,
+  kpis as kpiTemplate,
   shipmentVolume,
   routePerformance,
   fleetSplit,
-  orders,
   statusStyles,
-  recentActivity,
   aiInsights,
 } from "@/lib/mockData";
 
@@ -59,14 +58,19 @@ function CustomTooltip({ active, payload, label }) {
 }
 
 export default function DashboardPage() {
+  const { orders, notifications, stats, latestOrderId } = useAppData();
   const recentOrders = orders.slice(0, 5);
+
+  const kpis = kpiTemplate.map((k) =>
+    k.id === "active-shipments" ? { ...k, value: stats.activeShipments } : k
+  );
 
   return (
     <div className="space-y-6 lg:space-y-7">
       {/* KPI row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 lg:gap-5">
         {kpis.map((k, i) => (
-          <KpiCard key={k.id} {...k} index={i} />
+          <KpiCard key={`${k.id}-${k.value}`} {...k} index={i} />
         ))}
       </div>
 
@@ -203,18 +207,36 @@ export default function DashboardPage() {
                 </tr>
               </thead>
               <tbody>
-                {recentOrders.map((o) => (
-                  <tr key={o.id} className="border-b border-line last:border-0 hover:bg-mist/60 transition-colors">
-                    <td className="py-3 px-5 lg:px-6 font-mono text-[12.5px] text-navy-700">{o.id}</td>
-                    <td className="py-3 px-3 text-navy-800 font-medium max-w-[160px] truncate">{o.customer}</td>
-                    <td className="py-3 px-3 text-navy-500 hidden sm:table-cell whitespace-nowrap">
-                      {o.origin} → {o.destination}
-                    </td>
-                    <td className="py-3 px-3">
-                      <StatusPill status={o.status} styles={statusStyles} />
-                    </td>
-                  </tr>
-                ))}
+                <AnimatePresence initial={false}>
+                  {recentOrders.map((o) => {
+                    const isNew = o.id === latestOrderId;
+                    return (
+                      <motion.tr
+                        key={o.id}
+                        layout
+                        initial={isNew ? { opacity: 0, y: -12 } : false}
+                        animate={{
+                          opacity: 1,
+                          y: 0,
+                          backgroundColor: isNew
+                            ? ["rgba(15,169,104,0.16)", "rgba(15,169,104,0)"]
+                            : "rgba(15,169,104,0)",
+                        }}
+                        transition={{ duration: isNew ? 1.8 : 0.3 }}
+                        className="border-b border-line last:border-0 hover:bg-mist/60"
+                      >
+                        <td className="py-3 px-5 lg:px-6 font-mono text-[12.5px] text-navy-700">{o.id}</td>
+                        <td className="py-3 px-3 text-navy-800 font-medium max-w-[160px] truncate">{o.customer}</td>
+                        <td className="py-3 px-3 text-navy-500 hidden sm:table-cell whitespace-nowrap">
+                          {o.origin} → {o.destination}
+                        </td>
+                        <td className="py-3 px-3">
+                          <StatusPill status={o.status} styles={statusStyles} />
+                        </td>
+                      </motion.tr>
+                    );
+                  })}
+                </AnimatePresence>
               </tbody>
             </table>
           </div>
@@ -288,21 +310,33 @@ export default function DashboardPage() {
           className="bg-white rounded-2xl border border-line shadow-soft p-5 lg:p-6"
         >
           <h3 className="font-display font-semibold text-navy-900">Live activity</h3>
-          <div className="mt-4 space-y-4">
-            {recentActivity.map((a) => {
-              const Icon = activityIcon[a.type];
-              return (
-                <div key={a.id} className="flex gap-3">
-                  <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${activityColor[a.type]}`}>
-                    <Icon size={14} />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-[13px] text-navy-700 leading-snug">{a.text}</p>
-                    <p className="text-[11.5px] text-navy-400 mt-0.5">{a.time}</p>
-                  </div>
-                </div>
-              );
-            })}
+          <div className="mt-4 space-y-4 max-h-[320px] overflow-y-auto pr-1">
+            <AnimatePresence initial={false}>
+              {notifications.map((a) => {
+                const Icon = activityIcon[a.type];
+                return (
+                  <motion.div
+                    key={a.id}
+                    layout
+                    initial={{ opacity: 0, y: -10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.35 }}
+                    className="flex gap-3"
+                  >
+                    <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${activityColor[a.type]}`}>
+                      <Icon size={14} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[13px] text-navy-700 leading-snug">
+                        <span className="font-medium text-navy-900">{a.title}</span>{" "}
+                        {a.body}
+                      </p>
+                      <p className="text-[11.5px] text-navy-400 mt-0.5">{a.time}</p>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </AnimatePresence>
           </div>
         </motion.div>
       </div>

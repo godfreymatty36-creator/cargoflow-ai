@@ -11,11 +11,17 @@ import {
   Settings,
   Waypoints,
   LogOut,
+  Gauge,
+  MessageCircle,
+  ClipboardCheck,
 } from "lucide-react";
 import { company } from "@/lib/mockData";
 
 const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutGrid },
+  { href: "/executive", label: "Executive", icon: Gauge },
+  { href: "/conversations", label: "AI Conversations", icon: MessageCircle },
+  { href: "/dispatch", label: "Dispatch", icon: ClipboardCheck },
   { href: "/orders", label: "Orders", icon: Package },
   { href: "/drivers", label: "Drivers", icon: Truck },
   { href: "/customers", label: "Customers", icon: Users },

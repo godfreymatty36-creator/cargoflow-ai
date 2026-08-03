@@ -4,10 +4,21 @@ import { motion } from "framer-motion";
 import { Truck, MapPin, Clock, Package, CheckCircle2, Circle, ChevronDown } from "lucide-react";
 import RouteFlow from "@/components/RouteFlow";
 import StatusPill from "@/components/StatusPill";
+import { useAppData } from "@/lib/AppDataContext";
 import { trackedShipment, statusStyles } from "@/lib/mockData";
 
 export default function TrackingPage() {
-  const s = trackedShipment;
+  const { orders, timelineLog } = useAppData();
+  const base = trackedShipment;
+  const liveOrder = orders.find((o) => o.id === base.id);
+  const status = liveOrder?.status || base.status;
+  const isDelivered = status === "Delivered";
+  const isFailed = status === "Failed Delivery";
+  const progress = isDelivered ? 100 : base.progress;
+  const liveEvents = timelineLog[base.id] || [];
+  const timeline = [...base.timeline, ...liveEvents];
+
+  const s = { ...base, status, progress };
 
   return (
     <div className="space-y-5 lg:space-y-6">
@@ -23,6 +34,12 @@ export default function TrackingPage() {
           <StatusPill status={s.status} styles={statusStyles} />
         </div>
       </div>
+
+      {isFailed && liveEvents.length > 0 && (
+        <div className="rounded-xl bg-rose-50 border border-rose-100 p-4 text-[13px] text-rose-700">
+          {liveEvents[liveEvents.length - 1].label}
+        </div>
+      )}
 
       <div className="grid grid-cols-1 xl:grid-cols-3 gap-5 lg:gap-6">
         {/* Live map panel */}
@@ -47,15 +64,19 @@ export default function TrackingPage() {
               <p className="text-[12px] text-navy-300 uppercase tracking-wide font-medium">
                 {s.origin} → {s.destination}
               </p>
-              <p className="font-display text-xl font-semibold mt-1">On route with {s.driver}</p>
+              <p className="font-display text-xl font-semibold mt-1">
+                {isDelivered ? `Delivered by ${s.driver}` : isFailed ? `Delivery attempt failed — ${s.driver}` : `On route with ${s.driver}`}
+              </p>
             </div>
-            <div className="hidden sm:flex items-center gap-1.5 text-[12px] text-emerald-400 font-medium">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
-              </span>
-              Live
-            </div>
+            {!isDelivered && !isFailed && (
+              <div className="hidden sm:flex items-center gap-1.5 text-[12px] text-emerald-400 font-medium">
+                <span className="relative flex h-1.5 w-1.5">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
+                </span>
+                Live
+              </div>
+            )}
           </div>
 
           <div className="relative flex-1 flex items-center justify-center py-6">
@@ -76,7 +97,7 @@ export default function TrackingPage() {
             </div>
             <div className="rounded-xl bg-white/[0.05] border border-white/[0.07] p-3.5">
               <p className="text-[11px] text-navy-300">Remaining</p>
-              <p className="font-display font-semibold mt-0.5">{s.distanceRemaining}</p>
+              <p className="font-display font-semibold mt-0.5">{isDelivered ? "0 km" : s.distanceRemaining}</p>
             </div>
           </div>
         </motion.div>
@@ -93,7 +114,7 @@ export default function TrackingPage() {
             {[
               { icon: Truck, label: "Vehicle", value: s.vehicle },
               { icon: MapPin, label: "Destination", value: s.destination },
-              { icon: Clock, label: "ETA", value: s.eta },
+              { icon: Clock, label: "ETA", value: isDelivered ? "Delivered" : s.eta },
               { icon: Package, label: "Weight", value: s.weight },
             ].map((row) => (
               <div key={row.label} className="flex items-center justify-between">
@@ -109,8 +130,8 @@ export default function TrackingPage() {
           <div className="mt-6 pt-5 border-t border-line">
             <h4 className="text-[13px] font-semibold text-navy-900 mb-4">Route timeline</h4>
             <ol className="space-y-4">
-              {s.timeline.map((step, i) => (
-                <li key={step.label} className="flex gap-3">
+              {timeline.map((step, i) => (
+                <li key={`${step.label}-${i}`} className="flex gap-3">
                   <div className="flex flex-col items-center">
                     {step.done ? (
                       <CheckCircle2 size={16} className="text-emerald-500" />
@@ -122,7 +143,7 @@ export default function TrackingPage() {
                     ) : (
                       <Circle size={16} className="text-line" />
                     )}
-                    {i < s.timeline.length - 1 && (
+                    {i < timeline.length - 1 && (
                       <span className={`w-px flex-1 mt-1 ${step.done ? "bg-emerald-200" : "bg-line"}`} />
                     )}
                   </div>

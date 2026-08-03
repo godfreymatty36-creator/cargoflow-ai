@@ -1,5 +1,6 @@
 import { Space_Grotesk, Inter, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
+import { AppDataProvider } from "@/lib/AppDataContext";
 
 const display = Space_Grotesk({
   subsets: ["latin"],
@@ -31,7 +32,9 @@ export const metadata = {
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
-      <body className="font-body antialiased">{children}</body>
+      <body className="font-body antialiased">
+        <AppDataProvider>{children}</AppDataProvider>
+      </body>
     </html>
   );
 }
